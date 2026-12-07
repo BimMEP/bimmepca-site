@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIMMEP | BIM Modeling, Management & Multi-Disciplinary MEP Coordination (www.bimmep.ca)</title>
+  <meta name="description" content="BIMMEP (www.bimmep.ca) delivers precision MEP & Architectural BIM Modeling (LOD 100–500), BIM Management Support, Clash Detection, Shop Drawings (Dessins d'atelier), and Fabrication / Spooling across Québec and Canada." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#162033',
+              900: '#0F172A',
+              950: '#080D19',
+            },
+            blueprint: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+            },
+            emerald: {
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Subtle 40px CAD Blueprint Grid Overlay */
+    .bg-cad-grid-dark {
+      background-color: #0F172A;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .bg-cad-grid-light {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0284C7;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-800 bg-white antialiased selection:bg-blueprint-600 selection:text-white">
+
+  <!-- ==================== 1. STICKY NAVIGATION BAR ==================== -->
+  <header id="navbar" class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- BIMMEP Geometric Isometric MEP/BIM Cube Logo -->
+        <a href="#" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-10 h-10 rounded-lg bg-slate-850 border border-blueprint-500/50 flex items-center justify-center group-hover:border-emerald-400 transition-colors shadow-inner">
+            <svg class="w-6 h-6 text-blueprint-400 group-hover:text-emerald-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <!-- Outer Isometric Cube -->
+              <polygon points="12 2 21.5 7.5 21.5 16.5 12 22 2.5 16.5 2.5 7.5 12 2"></polygon>
+              <!-- Internal MEP Piping / Axis Vectors -->
+              <polyline points="21.5 7.5 12 12.5 2.5 7.5"></polyline>
+              <line x1="12" y1="22" x2="12" y2="12.5"></line>
+              <!-- MEP Duct / Node Highlight -->
+              <circle cx="12" cy="12.5" r="2" fill="currentColor"></circle>
+              <line x1="7.2" y1="5" x2="16.8" y2="10" stroke-dasharray="2 2"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-xl tracking-tight text-white">BIM<span class="text-blueprint-400">MEP</span></span>
+              <span class="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">www.bimmep.ca</span>
+            </div>
+            <p data-i18n="brandSubtitle" class="text-[11px] text-slate-400 tracking-wider uppercase font-mono">Modeling &bull; Management &bull; MEP</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center space-x-7">
+          <a href="#services" data-i18n="navServices" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Services</a>
+          <a href="#workflow" data-i18n="navWorkflow" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Workflow</a>
+          <a href="#projects" data-i18n="navProjects" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Projects</a>
+          <a href="#ecosystem" data-i18n="navSoftware" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Software</a>
+          <a href="#estimator" data-i18n="navEstimator" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Scope Estimator</a>
+        </nav>
+
+        <!-- Language Switcher, Primary CTA & Mobile Hamburger -->
+        <div class="flex items-center gap-3">
+          <!-- Working EN | FR Toggle -->
+          <div class="inline-flex items-center rounded-lg bg-slate-850 p-1 border border-slate-700" role="group" aria-label="Language Switcher">
+            <button type="button" id="lang-en-btn" class="px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-blueprint-600 text-white transition-all">EN</button>
+            <button type="button" id="lang-fr-btn" class="px-2.5 py-1 rounded-md font-mono text-xs font-bold text-slate-400 hover:text-white transition-all">FR</button>
+          </div>
+
+          <a href="#estimator" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blueprint-600 hover:bg-blueprint-700 text-white text-sm font-semibold shadow-lg shadow-blueprint-600/20 transition-all">
+            <span data-i18n="navCta">Request a Quote</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </a>
+          
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
+            <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+            <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-6 space-y-2">
+      <a href="#services" data-i18n="navServices" class="mobile-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Services</a>
+      <a href="#workflow" data-i18n="navWorkflow" class="mobile-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Workflow</a>
+      <a href="#projects" data-i18n="navProjects" class="mobile-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Projects</a>
+      <a href="#ecosystem" data-i18n="navSoftware" class="mobile-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Software</a>
+      <a href="#estimator" data-i18n="navEstimator" class="mobile-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Scope Estimator</a>
+      <div class="pt-2">
+        <a href="#estimator" data-i18n="navCta" class="mobile-link block w-full text-center px-4 py-3 rounded-lg bg-blueprint-600 text-white font-semibold">Request a Quote</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO SECTION + INTERACTIVE MEP VIEWPORT ==================== -->
+  <section class="relative bg-cad-grid-dark text-white overflow-hidden border-b border-slate-800">
+    <!-- Technical Drafting Crosshairs & Glows -->
+    <div class="absolute -top-24 right-0 w-96 h-96 bg-blueprint-600/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-10 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Subtle Drafting Corner Crosshairs -->
+    <div class="hidden xl:block absolute top-6 left-6 font-mono text-[10px] text-slate-500 select-none">+ [X: 4520.00 | Y: 1840.00]</div>
+    <div class="hidden xl:block absolute top-6 right-6 font-mono text-[10px] text-slate-500 select-none">ISO 19650 // IFC 4 // OPENBIM +</div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-22 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Content Column (6 Cols) -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-850 border border-slate-700 text-xs font-mono text-blueprint-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span data-i18n="heroEyebrow">MEP BIM MODELING &bull; MANAGEMENT &bull; COORDINATION</span>
+          </div>
+
+          <h1 data-i18n="heroTitle" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.12] text-white">
+            Clash-Free MEP Modeling &amp; Multi-Disciplinary BIM Coordination
+          </h1>
+
+          <p data-i18n="heroSubtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            BIMMEP partners with general contractors, MEP subcontractors, consulting engineers, and building owners across Montréal, Québec, and Canada to deliver constructible LOD 100–500 models, rigorous BIM management, and zero-conflict field execution.
+          </p>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+            <a href="#estimator" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blueprint-600 hover:bg-blueprint-700 text-white font-semibold shadow-lg shadow-blueprint-600/25 transition-all">
+              <span data-i18n="heroCtaPrimary">Configure Project Scope</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </a>
+            <a href="#services" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold transition-all">
+              <span data-i18n="heroCtaSecondary">Explore Services</span>
+            </a>
+          </div>
+
+          <!-- 3 Key Performance Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800">
+            <div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-white">99.4<span class="text-emerald-400">%</span></div>
+              <div data-i18n="metric1Label" class="text-xs text-slate-400 mt-1">Clash-Free Handover</div>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-white">35<span class="text-blueprint-400">%</span></div>
+              <div data-i18n="metric2Label" class="text-xs text-slate-400 mt-1">Field Rework Reduction</div>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-white pt-1">LOD <span class="text-emerald-400">100–500</span></div>
+              <div data-i18n="metric3Label" class="text-xs text-slate-400 mt-1">ISO 19650 Compliant</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual: Interactive Federated MEP Model Viewport (6 Cols) -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-850 border border-slate-700/90 p-4 sm:p-5 shadow-2xl">
+            
+            <!-- Viewport Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-1.5 font-mono text-xs text-slate-300">BIMMEP_FEDERATED_PLENUM.nwd</span>
+              </div>
+              <span id="clash-status-badge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                1 CLASH DETECTED // PLENUM Z-03
+              </span>
+            </div>
+
+            <!-- Interactive Discipline Layer Toggles -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="MEP Discipline Layers">
+                <button type="button" data-layer="hvac" class="layer-toggle-btn active px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-blueprint-600/25 text-blueprint-300 border border-blueprint-500/50 transition-all">
+                  &#10003; HVAC Ductwork
+                </button>
+                <button type="button" data-layer="piping" class="layer-toggle-btn active px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all">
+                  &#10003; Piping &amp; Hydronics
+                </button>
+                <button type="button" data-layer="elec" class="layer-toggle-btn active px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all">
+                  &#10003; Electrical &amp; Fire
+                </button>
+                <button type="button" data-layer="struct" class="layer-toggle-btn active px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-slate-700/70 text-slate-200 border border-slate-600 transition-all">
+                  &#10003; Structural Grid
+                </button>
+              </div>
+
+              <!-- Interactive Clash Resolution Trigger -->
+              <button type="button" id="run-clash-btn" class="px-3 py-1 rounded-md font-mono text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition-all">
+                Run Clash Resolution
+              </button>
+            </div>
+
+            <!-- Interactive CAD / MEP SVG Canvas -->
+            <div class="relative bg-slate-950 rounded-xl border border-slate-800 p-3 overflow-hidden">
+              <svg viewBox="0 0 460 280" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                
+                <!-- LAYER: STRUCTURAL GRID & BEAMS -->
+                <g id="svg-layer-struct" class="transition-opacity duration-300">
+                  <!-- Drafting Coordinate Lines -->
+                  <g stroke="#1E293B" stroke-width="1">
+                    <line x1="20" y1="45" x2="440" y2="45" />
+                    <line x1="20" y1="115" x2="440" y2="115" />
+                    <line x1="20" y1="185" x2="440" y2="185" />
+                    <line x1="20" y1="240" x2="440" y2="240" />
+                    <line x1="80" y1="20" x2="80" y2="260" />
+                    <line x1="230" y1="20" x2="230" y2="260" />
+                    <line x1="380" y1="20" x2="380" y2="260" />
+                  </g>
+                  <!-- Structural Grid Callouts -->
+                  <circle cx="80" cy="18" r="9" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+                  <text x="77" y="21" fill="#94A3B8" font-family="monospace" font-size="9">1</text>
+                  <circle cx="230" cy="18" r="9" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+                  <text x="227" y="21" fill="#94A3B8" font-family="monospace" font-size="9">2</text>
+                  <circle cx="380" cy="18" r="9" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+                  <text x="377" y="21" fill="#94A3B8" font-family="monospace" font-size="9">3</text>
+
+                  <!-- Concrete Slab Top & Bottom -->
+                  <rect x="30" y="34" width="400" height="12" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+                  <rect x="30" y="234" width="400" height="14" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+                  
+                  <!-- Deep Structural W-Flange Girder at Grid 2 -->
+                  <rect x="214" y="46" width="32" height="54" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
+                  <text x="252" y="64" fill="#94A3B8" font-family="monospace" font-size="8.5">W460x74 BEAM</text>
+                  
+                  <!-- Architectural Ceiling Datum Line -->
+                  <line x1="30" y1="196" x2="430" y2="196" stroke="#38BDF8" stroke-width="1" stroke-dasharray="5 3"/>
+                  <text x="34" y="208" fill="#38BDF8" font-family="monospace" font-size="8.5">CEILING DATUM: +3,450 mm</text>
+                </g>
+
+                <!-- LAYER: HVAC SUPPLY DUCTWORK (Dynamic Clash vs Rerouted Offset) -->
+                <g id="svg-layer-hvac" class="transition-opacity duration-300">
+                  <!-- Unresolved State: Straight Duct Colliding with Structural Beam -->
+                  <g id="hvac-clash-path">
+                    <rect x="35" y="72" width="390" height="24" fill="#0284C7" fill-opacity="0.25" stroke="#38BDF8" stroke-width="1.8"/>
+                    <line x1="35" y1="84" x2="425" y2="84" stroke="#38BDF8" stroke-width="0.8" stroke-dasharray="4 4"/>
+                    <text x="42" y="87" fill="#E0F2FE" font-family="monospace" font-size="8.5">HVAC SUPPLY 600x350</text>
+                  </g>
+
+                  <!-- Resolved State: 45-Degree Offset Under Girder (Hidden initially) -->
+                  <g id="hvac-resolved-path" class="hidden">
+                    <path d="M35 72 H172 L198 106 H262 L288 72 H425 V96 H298 L272 130 H188 L162 96 H35 Z" fill="#0284C7" fill-opacity="0.28" stroke="#38BDF8" stroke-width="1.8"/>
+                    <text x="42" y="87" fill="#E0F2FE" font-family="monospace" font-size="8.5">HVAC OFFSET CLEARED (+25mm GAP)</text>
+                  </g>
+                </g>
+
+                <!-- LAYER: PIPING & HYDRONICS (CHW Supply/Return) -->
+                <g id="svg-layer-piping" class="transition-opacity duration-300">
+                  <line x1="35" y1="146" x2="425" y2="146" stroke="#10B981" stroke-width="3"/>
+                  <line x1="35" y1="158" x2="425" y2="158" stroke="#059669" stroke-width="2.5" stroke-dasharray="6 3"/>
+                  <!-- Valve & Hanger Symbols -->
+                  <circle cx="130" cy="146" r="4.5" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+                  <circle cx="320" cy="146" r="4.5" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+                  <text x="42" y="140" fill="#34D399" font-family="monospace" font-size="8.5">CHW / HHW HYDRONIC MAINS (DN150)</text>
+                </g>
+
+                <!-- LAYER: ELECTRICAL CABLE TRAY & FIRE PROTECTION -->
+                <g id="svg-layer-elec" class="transition-opacity duration-300">
+                  <rect x="35" y="172" width="390" height="10" fill="#F59E0B" fill-opacity="0.2" stroke="#FBBF24" stroke-width="1.3"/>
+                  <line x1="35" y1="188" x2="425" y2="188" stroke="#F43F5E" stroke-width="1.8"/>
+                  <text x="260" y="169" fill="#FBBF24" font-family="monospace" font-size="8">600mm CABLE TRAY &amp; SPRINKLER</text>
+                </g>
+
+                <!-- CLASH HIGHLIGHT MARKER (Red/Amber before resolution -> Emerald after resolution) -->
+                <g id="clash-marker-unresolved">
+                  <rect x="210" y="68" width="40" height="34" rx="4" fill="#EF4444" fill-opacity="0.25" stroke="#F87171" stroke-width="2"/>
+                  <line x1="250" y1="74" x2="292" y2="48" stroke="#F87171" stroke-width="1.2"/>
+                  <rect x="292" y="34" width="136" height="22" rx="4" fill="#450A0A" stroke="#F87171" stroke-width="1"/>
+                  <text x="299" y="48" fill="#FCA5A5" font-family="monospace" font-size="8.5" font-weight="bold">HARD CLASH: DUCT vs BEAM</text>
+                </g>
+
+                <g id="clash-marker-resolved" class="hidden">
+                  <rect x="192" y="102" width="76" height="30" rx="4" fill="#10B981" fill-opacity="0.2" stroke="#34D399" stroke-width="1.8"/>
+                  <line x1="268" y1="116" x2="295" y2="96" stroke="#34D399" stroke-width="1.2"/>
+                  <rect x="295" y="82" width="134" height="22" rx="4" fill="#064E3B" stroke="#34D399" stroke-width="1"/>
+                  <text x="302" y="96" fill="#6EE7B7" font-family="monospace" font-size="8.5" font-weight="bold">&#10003; VERIFIED +3,450mm CLEAR</text>
+                </g>
+
+              </svg>
+            </div>
+
+            <!-- Bottom HUD Telemetry Bar -->
+            <div class="grid grid-cols-3 gap-2.5 mt-3 font-mono text-[11px]">
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-slate-400">CEILING CLEARANCE</div>
+                <div id="hud-clearance" class="text-amber-400 font-bold mt-0.5">CONFLICT @ +3,680mm</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-slate-400">MODEL STANDARD</div>
+                <div class="text-blueprint-400 font-bold mt-0.5">LOD 400 // REVIT</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-slate-400">COORDINATION</div>
+                <div id="hud-status" class="text-rose-400 font-bold mt-0.5">ACTION REQUIRED</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CORE SERVICES SECTION (FILTER + 6-CARD TECHNICAL GRID) ==================== -->
+  <section id="services" class="py-20 lg:py-28 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Header & Interactive Filter -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-blueprint-600 font-semibold mb-3">
+            <span class="w-6 h-0.5 bg-blueprint-600"></span>
+            <span data-i18n="servicesEyebrow">Core Engineering Capabilities</span>
+          </div>
+          <h2 data-i18n="servicesTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+            Comprehensive BIM Modeling, Coordination &amp; Fabrication Deliverables
+          </h2>
+          <p data-i18n="servicesSubtitle" class="text-slate-600 text-base sm:text-lg mt-3">
+            Structured technical services engineered to eliminate field conflicts, streamline shop fabrication, and guarantee ISO 19650 compliance.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter BIM Services">
+          <button type="button" data-service-filter="all" data-i18n="filterAll" class="service-filter-btn active px-4 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-white transition-all">
+            All Deliverables (6)
+          </button>
+          <button type="button" data-service-filter="modeling" data-i18n="filterModeling" class="service-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Modeling &amp; Coordination
+          </button>
+          <button type="button" data-service-filter="production" data-i18n="filterProduction" class="service-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Shop &amp; Spooling
+          </button>
+          <button type="button" data-service-filter="governance" data-i18n="filterGovernance" class="service-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Management &amp; QC
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Card Technical Grid (Rendered dynamically for EN/FR support & filtering) -->
+      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mt-12">
+        <!-- Populated via JS -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 4. 4-STAGE BIM DELIVERY WORKFLOW ==================== -->
+  <section id="workflow" class="py-20 bg-cad-grid-light border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto">
+        <span data-i18n="workflowEyebrow" class="font-mono text-xs uppercase tracking-wider text-blueprint-600 font-semibold">Standardized Execution</span>
+        <h2 data-i18n="workflowTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-2">
+          4-Stage BIM Delivery &amp; Coordination Workflow
+        </h2>
+        <p data-i18n="workflowSubtitle" class="text-slate-600 mt-3">
+          A repeatable, ISO 19650-aligned methodology linking design intent directly to fabrication-ready field installation.
+        </p>
+      </div>
+
+      <div id="workflow-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+        <!-- Populated via JS for seamless EN/FR bilingual updates -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. REPRESENTATIVE PROJECT CASE STUDIES ==================== -->
+  <section id="projects" class="py-20 lg:py-28 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Header & Sector Filter -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-blueprint-600 font-semibold mb-3">
+            <span class="w-6 h-0.5 bg-blueprint-600"></span>
+            <span data-i18n="projectsEyebrow">Québec &amp; Canadian Portfolio</span>
+          </div>
+          <h2 data-i18n="projectsTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+            Representative MEP &amp; BIM Case Studies
+          </h2>
+        </div>
+
+        <!-- Sector Filter Buttons -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Case Studies">
+          <button type="button" data-project-filter="all" data-i18n="projFilterAll" class="project-filter-btn active px-4 py-2 rounded-lg text-xs font-mono font-bold bg-slate-900 text-white transition-all">
+            All Sectors
+          </button>
+          <button type="button" data-project-filter="healthcare" data-i18n="projFilterHealth" class="project-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Healthcare &amp; Institutional
+          </button>
+          <button type="button" data-project-filter="commercial" data-i18n="projFilterComm" class="project-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Commercial High-Rise
+          </button>
+          <button type="button" data-project-filter="industrial" data-i18n="projFilterInd" class="project-filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            Industrial &amp; Infrastructure
+          </button>
+        </div>
+      </div>
+
+      <!-- Case Studies Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+        <!-- Populated via JS -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 6. SOFTWARE & OPENBIM ECOSYSTEM ==================== -->
+  <section id="ecosystem" class="py-20 bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span data-i18n="ecoEyebrow" class="font-mono text-xs uppercase tracking-wider text-blueprint-400 font-semibold">Interoperability &amp; Standards</span>
+          <h2 data-i18n="ecoTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
+            Enterprise BIM Software &amp; OpenBIM Stack
+          </h2>
+        </div>
+        <p data-i18n="ecoSubtitle" class="text-slate-400 max-w-md text-sm leading-relaxed">
+          Seamless integration into client Common Data Environments (CDE) with strict adherence to ISO 19650 and OpenBIM IFC 4 workflows.
+        </p>
+      </div>
+
+      <!-- 8-Item Technical Badge Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-blueprint-600/20 text-blueprint-400 font-display font-extrabold flex items-center justify-center text-base mb-3">R</div>
+          <div class="font-semibold text-sm text-white">Revit</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">MEP / ARC / STR</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 font-display font-extrabold flex items-center justify-center text-base mb-3">N</div>
+          <div class="font-semibold text-sm text-white">Navisworks</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">Clash &amp; 4D</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 font-mono font-bold flex items-center justify-center text-xs mb-3">ACC</div>
+          <div class="font-semibold text-sm text-white">Autodesk Cloud</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">ACC / BIM 360</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 font-display font-extrabold flex items-center justify-center text-sm mb-3">Rz</div>
+          <div class="font-semibold text-sm text-white">Revizto</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">Issue Tracking</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 font-display font-extrabold flex items-center justify-center text-base mb-3">S</div>
+          <div class="font-semibold text-sm text-white">Solibri</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">Model QA/QC</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 font-mono font-bold flex items-center justify-center text-xs mb-3">CAD</div>
+          <div class="font-semibold text-sm text-white">AutoCAD MEP</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">2D / Fab Spools</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-slate-800 hover:border-blueprint-500/60 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-xs mb-3">IFC</div>
+          <div class="font-semibold text-sm text-white">IFC 4 / OpenBIM</div>
+          <div class="font-mono text-[10px] text-slate-400 mt-0.5">BCF &amp; COBie</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-850 border border-emerald-500/40 hover:border-emerald-400 transition-colors">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 font-mono font-bold flex items-center justify-center text-xs mb-3">ISO</div>
+          <div class="font-semibold text-sm text-white">ISO 19650</div>
+          <div class="font-mono text-[10px] text-emerald-400 mt-0.5">Parts 1, 2 &amp; 3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. INTERACTIVE BIM SCOPE & ESTIMATE CONFIGURATOR + RFP FORM ==================== -->
+  <section id="estimator" class="py-20 lg:py-28 bg-cad-grid-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="max-w-3xl mb-12">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-blueprint-600 font-semibold mb-3">
+          <span class="w-6 h-0.5 bg-blueprint-600"></span>
+          <span data-i18n="estEyebrow">Interactive Scope &amp; RFP Configurator</span>
+        </div>
+        <h2 data-i18n="estTitle" class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+          Configure Your BIM &amp; MEP Coordination Scope
+        </h2>
+        <p data-i18n="estSubtitle" class="text-slate-600 text-base sm:text-lg mt-3">
+          Specify your project parameters below to generate an instant BIM execution summary, recommended coordination cadence, and deliverable checklist—then transmit your RFP directly to <span class="font-mono text-slate-900 font-semibold">info@bimmep.ca</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- LEFT: Interactive Configurator Controls (7 Cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-7">
+          
+          <!-- 01. Client Role -->
+          <div>
+            <label data-i18n="estStep1" class="block font-mono text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">
+              01. Client Organization Role
+            </label>
+            <div id="role-btn-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Rendered dynamically for EN/FR -->
+            </div>
+          </div>
+
+          <!-- 02. Project Sector & Approximate Area -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="est-sector" data-i18n="estStep2" class="block font-mono text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">
+                02. Project Sector
+              </label>
+              <select id="est-sector" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 focus:border-blueprint-600 focus:ring-2 focus:ring-blueprint-600/20 focus:outline-none">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div>
+              <label for="est-area" data-i18n="estStepArea" class="block font-mono text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">
+                03. Approximate Floor Area
+              </label>
+              <select id="est-area" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 focus:border-blueprint-600 focus:ring-2 focus:ring-blueprint-600/20 focus:outline-none">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- 04. Target LOD -->
+          <div>
+            <label data-i18n="estStepLod" class="block font-mono text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">
+              04. Target Level of Development (LOD)
+            </label>
+            <div id="lod-btn-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 05. Required Deliverables (Explicitly separating Shop Drawings & Fabrication / Spooling) -->
+          <div>
+            <label data-i18n="estStepDeliv" class="block font-mono text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">
+              05. Required BIM &amp; MEP Deliverables
+            </label>
+            <div id="deliverables-checkbox-group" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Live Scope Summary & RFP Submission Form (5 Cols) -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+          
+          <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div>
+              <span data-i18n="estOutputTag" class="font-mono text-[11px] uppercase tracking-wider text-emerald-400">Live Technical Specification</span>
+              <h3 data-i18n="estOutputTitle" class="font-display font-bold text-xl text-white">BIM Execution Scope</h3>
+            </div>
+            <button type="button" id="copy-scope-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-850 hover:bg-slate-800 text-xs font-mono text-slate-200 border border-slate-700 transition-colors">
+              <svg class="w-3.5 h-3.5 text-blueprint-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+              <span id="copy-scope-label" data-i18n="copyBtn">Copy Technical Scope</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Technical Spec Summary Box -->
+          <div id="scope-summary-box" class="mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2.5 text-slate-300">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Integrated RFP Contact Form addressed to info@bimmep.ca -->
+          <form id="rfp-form" class="mt-6 space-y-4">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+              <span data-i18n="formRouting">DIRECT ROUTING:</span>
+              <span class="text-blueprint-400">info@bimmep.ca</span>
+            </div>
+
+            <div>
+              <label for="rfp-name" data-i18n="formNameLabel" class="block text-xs font-medium text-slate-300 mb-1">Full Name *</label>
+              <input id="rfp-name" type="text" required placeholder="Marc-Antoine Roy, ing." class="w-full rounded-lg bg-slate-850 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blueprint-500 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rfp-email" data-i18n="formEmailLabel" class="block text-xs font-medium text-slate-300 mb-1">Work Email *</label>
+                <input id="rfp-email" type="email" required placeholder="m.roy@entreprise.ca" class="w-full rounded-lg bg-slate-850 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blueprint-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="rfp-company" data-i18n="formCompanyLabel" class="block text-xs font-medium text-slate-300 mb-1">Company / Organization *</label>
+                <input id="rfp-company" type="text" required placeholder="Construction / MEP / Ing." class="w-full rounded-lg bg-slate-850 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blueprint-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="rfp-notes" data-i18n="formNotesLabel" class="block text-xs font-medium text-slate-300 mb-1">Project Location &amp; Schedule Notes (Optional)</label>
+              <textarea id="rfp-notes" rows="2" placeholder="Montréal / Québec / Ottawa — Target mobilization date or trade packages..." class="w-full rounded-lg bg-slate-850 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-blueprint-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-blueprint-600 hover:bg-blueprint-700 text-white font-bold text-sm shadow-lg shadow-blueprint-600/25 transition-all flex items-center justify-center gap-2">
+              <span data-i18n="formSubmitBtn">Send Scope &amp; Request Proposal</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+          </form>
+
+          <!-- Instant Submission Confirmation Banner -->
+          <div id="rfp-success-banner" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs leading-relaxed">
+            <div data-i18n="formSuccessTitle" class="font-bold text-emerald-300 text-sm mb-1">&#10003; Technical Scope Transmitted to info@bimmep.ca</div>
+            <p data-i18n="formSuccessBody">Thank you. Our BIM &amp; MEP Coordination engineering team has logged your project parameters and will follow up within 1 business day with a tailored execution proposal.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 8. PROFESSIONAL FOOTER ==================== -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        
+        <!-- Brand Identity -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-slate-850 border border-blueprint-500/50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blueprint-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 21.5 7.5 21.5 16.5 12 22 2.5 16.5 2.5 7.5 12 2"></polygon>
+                <polyline points="21.5 7.5 12 12.5 2.5 7.5"></polyline>
+                <line x1="12" y1="22" x2="12" y2="12.5"></line>
+              </svg>
+            </div>
+            <span class="font-display font-extrabold text-lg text-white">BIM<span class="text-blueprint-400">MEP</span></span>
+          </div>
+          <p data-i18n="footerDesc" class="text-sm text-slate-400 leading-relaxed">
+            Specialized BIM Modeling, BIM Management Support, and Multi-Disciplinary MEP Coordination consultancy serving commercial, healthcare, institutional, and industrial projects across Québec and Canada.
+          </p>
+          <div class="font-mono text-xs text-blueprint-400">
+            www.bimmep.ca &bull; ISO 19650
+          </div>
+        </div>
+
+        <!-- Core Capabilities (SEO & Quick Links) -->
+        <div>
+          <h4 data-i18n="footerServicesTitle" class="font-display font-bold text-white text-xs uppercase tracking-wider mb-4">BIM &amp; MEP Services</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#services" class="hover:text-blueprint-400 transition-colors">MEP &amp; Architectural BIM Modeling</a></li>
+            <li><a href="#services" class="hover:text-blueprint-400 transition-colors">Multi-Disciplinary Clash Detection</a></li>
+            <li><a href="#services" class="hover:text-blueprint-400 transition-colors">BIM Management &amp; BEP Support</a></li>
+            <li><a href="#services" class="hover:text-blueprint-400 transition-colors">Shop Drawings (Dessins d'atelier)</a></li>
+            <li><a href="#services" class="hover:text-blueprint-400 transition-colors">Fabrication &amp; Spooling</a></li>
+          </ul>
+        </div>
+
+        <!-- Navigation Links -->
+        <div>
+          <h4 data-i18n="footerNavTitle" class="font-display font-bold text-white text-xs uppercase tracking-wider mb-4">Navigation</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#workflow" data-i18n="navWorkflow" class="hover:text-blueprint-400 transition-colors">Workflow</a></li>
+            <li><a href="#projects" data-i18n="navProjects" class="hover:text-blueprint-400 transition-colors">Projects</a></li>
+            <li><a href="#ecosystem" data-i18n="navSoftware" class="hover:text-blueprint-400 transition-colors">Software</a></li>
+            <li><a href="#estimator" data-i18n="navEstimator" class="hover:text-blueprint-400 transition-colors">Scope Estimator</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact & Service Coverage -->
+        <div>
+          <h4 data-i18n="footerContactTitle" class="font-display font-bold text-white text-xs uppercase tracking-wider mb-4">Direct Contact &amp; Coverage</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-blueprint-400 mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              <span data-i18n="footerCoverage">Greater Montréal, Québec City, Gatineau, Ottawa &amp; Nationwide Canada</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-blueprint-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+              <a href="mailto:info@bimmep.ca" class="font-mono text-xs text-white hover:text-blueprint-400 transition-colors">info@bimmep.ca</a>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+              <a href="https://www.bimmep.ca" class="font-mono text-xs text-slate-300 hover:text-white transition-colors">www.bimmep.ca</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p data-i18n="footerCopy">&copy; 2026 BIMMEP. All rights reserved.</p>
+        <p class="font-mono">HVAC &bull; PLUMBING &bull; ELECTRICAL &bull; FIRE PROTECTION &bull; LOD 100–500</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== CASE STUDY DETAILS MODAL ==================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between border-b border-slate-800">
+        <div>
+          <span id="modal-category" class="font-mono text-xs text-blueprint-400 uppercase tracking-wider">SECTOR</span>
+          <h3 id="modal-title" class="font-display font-bold text-xl sm:text-2xl text-white mt-0.5">Project Title</h3>
+        </div>
+        <button type="button" id="close-modal-btn" aria-label="Close Modal" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BILINGUAL DICTIONARY & INTERACTIVE LOGIC ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let currentLang = 'en';
+      let currentServiceFilter = 'all';
+      let currentProjectFilter = 'all';
+      let clashResolved = false;
+
+      // ------------------------------------------------------------------
+      // 1. COMPLETE BILINGUAL TRANSLATION DICTIONARY (EN / FR)
+      // ------------------------------------------------------------------
+      const i18n = {
+        en: {
+          brandSubtitle: 'Modeling • Management • MEP',
+          navServices: 'Services',
+          navWorkflow: 'Workflow',
+          navProjects: 'Projects',
+          navSoftware: 'Software',
+          navEstimator: 'Scope Estimator',
+          navCta: 'Request a Quote',
+          heroEyebrow: 'MEP BIM MODELING • MANAGEMENT • COORDINATION',
+          heroTitle: 'Clash-Free MEP Modeling & Multi-Disciplinary BIM Coordination',
+          heroSubtitle: 'BIMMEP partners with general contractors, MEP subcontractors, consulting engineers, and building owners across Montréal, Québec, and Canada to deliver constructible LOD 100–500 models, rigorous BIM management, and zero-conflict field execution.',
+          heroCtaPrimary: 'Configure Project Scope',
+          heroCtaSecondary: 'Explore Services',
+          metric1Label: 'Clash-Free Handover',
+          metric2Label: 'Field Rework Reduction',
+          metric3Label: 'ISO 19650 Compliant',
+          servicesEyebrow: 'Core Engineering Capabilities',
+          servicesTitle: 'Comprehensive BIM Modeling, Coordination & Fabrication Deliverables',
+          servicesSubtitle: 'Structured technical services engineered to eliminate field conflicts, streamline shop fabrication, and guarantee ISO 19650 compliance.',
+          filterAll: 'All Deliverables (6)',
+          filterModeling: 'Modeling & Coordination',
+          filterProduction: 'Shop & Spooling',
+          filterGovernance: 'Management & QC',
+          workflowEyebrow: 'Standardized Execution',
+          workflowTitle: '4-Stage BIM Delivery & Coordination Workflow',
+          workflowSubtitle: 'A repeatable, ISO 19650-aligned methodology linking design intent directly to fabrication-ready field installation.',
+          projectsEyebrow: 'Québec & Canadian Portfolio',
+          projectsTitle: 'Representative MEP & BIM Case Studies',
+          projFilterAll: 'All Sectors',
+          projFilterHealth: 'Healthcare & Institutional',
+          projFilterComm: 'Commercial High-Rise',
+          projFilterInd: 'Industrial & Infrastructure',
+          ecoEyebrow: 'Interoperability & Standards',
+          ecoTitle: 'Enterprise BIM Software & OpenBIM Stack',
+          ecoSubtitle: 'Seamless integration into client Common Data Environments (CDE) with strict adherence to ISO 19650 and OpenBIM IFC 4 workflows.',
+          estEyebrow: 'Interactive Scope & RFP Configurator',
+          estTitle: 'Configure Your BIM & MEP Coordination Scope',
+          estSubtitle: 'Specify your project parameters below to generate an instant BIM execution summary, recommended coordination cadence, and deliverable checklist—then transmit your RFP directly to info@bimmep.ca.',
+          estStep1: '01. Client Organization Role',
+          estStep2: '02. Project Sector',
+          estStepArea: '03. Approximate Floor Area',
+          estStepLod: '04. Target Level of Development (LOD)',
+          estStepDeliv: '05. Required BIM & MEP Deliverables',
+          estOutputTag: 'Live Technical Specification',
+          estOutputTitle: 'BIM Execution Scope',
+          copyBtn: 'Copy Technical Scope',
+          copiedBtn: 'Copied!',
+          formRouting: 'DIRECT ROUTING:',
+          formNameLabel: 'Full Name *',
+          formEmailLabel: 'Work Email *',
+          formCompanyLabel: 'Company / Organization *',
+          formNotesLabel: 'Project Location & Schedule Notes (Optional)',
+          formSubmitBtn: 'Send Scope & Request Proposal',
+          formSuccessTitle: '✓ Technical Scope Transmitted to info@bimmep.ca',
+          formSuccessBody: 'Thank you. Our BIM & MEP Coordination engineering team has logged your project parameters and will follow up within 1 business day with a tailored execution proposal.',
+          footerDesc: 'Specialized BIM Modeling, BIM Management Support, and Multi-Disciplinary MEP Coordination consultancy serving commercial, healthcare, institutional, and industrial projects across Québec and Canada.',
+          footerServicesTitle: 'BIM & MEP Services',
+          footerNavTitle: 'Navigation',
+          footerContactTitle: 'Direct Contact & Coverage',
+          footerCoverage: 'Greater Montréal, Québec City, Gatineau, Ottawa & Nationwide Canada',
+          footerCopy: '© 2026 BIMMEP. All rights reserved.',
+          inspectCaseStudy: 'Inspect Coordination Case Study',
+          modalClose: 'Close',
+          modalSimilarScope: 'Configure Similar Scope'
+        },
+        fr: {
+          brandSubtitle: 'Modélisation • Gestion • MEP',
+          navServices: 'Services',
+          navWorkflow: 'Méthodologie',
+          navProjects: 'Projets',
+          navSoftware: 'Logiciels',
+          navEstimator: 'Configurateur',
+          navCta: 'Demander une soumission',
+          heroEyebrow: 'MODÉLISATION BIM MEP • GESTION • COORDINATION',
+          heroTitle: 'Modélisation MEP sans conflits et coordination BIM multidisciplinaire',
+          heroSubtitle: 'BIMMEP accompagne les entrepreneurs généraux, sous-traitants MEP, firmes de génie-conseil et propriétaires immobiliers à Montréal, au Québec et partout au Canada avec des modèles constructibles LOD 100–500 et une gestion BIM rigoureuse.',
+          heroCtaPrimary: 'Configurer la portée du projet',
+          heroCtaSecondary: 'Explorer nos services',
+          metric1Label: 'Livraison sans conflits',
+          metric2Label: 'Réduction des reprises au chantier',
+          metric3Label: 'Conforme ISO 19650',
+          servicesEyebrow: 'Compétences techniques clés',
+          servicesTitle: 'Modélisation BIM, coordination et livrables de fabrication',
+          servicesSubtitle: 'Des services d’ingénierie BIM structurés pour éliminer les interférences au chantier, accélérer la préfabrication et assurer la conformité ISO 19650.',
+          filterAll: 'Tous les livrables (6)',
+          filterModeling: 'Modélisation et coordination',
+          filterProduction: 'Atelier et spooling',
+          filterGovernance: 'Gestion et contrôle qualité',
+          workflowEyebrow: 'Exécution standardisée',
+          workflowTitle: 'Processus de livraison et coordination BIM en 4 étapes',
+          workflowSubtitle: 'Une méthodologie éprouvée alignée sur la norme ISO 19650 reliant la conception à l’installation au chantier.',
+          projectsEyebrow: 'Réalisations au Québec et au Canada',
+          projectsTitle: 'Études de cas représentatives en coordination BIM MEP',
+          projFilterAll: 'Tous les secteurs',
+          projFilterHealth: 'Santé et institutionnel',
+          projFilterComm: 'Tours commerciales',
+          projFilterInd: 'Industriel et infrastructures',
+          ecoEyebrow: 'Interopérabilité et normes',
+          ecoTitle: 'Écosystème logiciel BIM et standards OpenBIM',
+          ecoSubtitle: 'Intégration fluide aux environnements communs de données (CDE) selon les protocoles ISO 19650 et OpenBIM IFC 4.',
+          estEyebrow: 'Configurateur de portée et d’appel d’offres',
+          estTitle: 'Configurez votre portée BIM et coordination MEP',
+          estSubtitle: 'Sélectionnez les paramètres de votre projet pour générer un sommaire technique d’exécution BIM, la cadence de coordination recommandée et transmettre votre demande à info@bimmep.ca.',
+          estStep1: '01. Rôle de votre organisation',
+          estStep2: '02. Secteur du projet',
+          estStepArea: '03. Superficie approximative',
+          estStepLod: '04. Niveau de développement cible (LOD)',
+          estStepDeliv: '05. Livrables BIM et MEP requis',
+          estOutputTag: 'Spécification technique en direct',
+          estOutputTitle: 'Portée d’exécution BIM',
+          copyBtn: 'Copier la portée technique',
+          copiedBtn: 'Copié !',
+          formRouting: 'ENVOI DIRECT :',
+          formNameLabel: 'Nom complet *',
+          formEmailLabel: 'Courriel professionnel *',
+          formCompanyLabel: 'Entreprise / Organisation *',
+          formNotesLabel: 'Emplacement du projet et échéancier (Optionnel)',
+          formSubmitBtn: 'Transmettre la portée et demander une offre',
+          formSuccessTitle: '✓ Portée technique transmise à info@bimmep.ca',
+          formSuccessBody: 'Merci. Notre équipe d’ingénierie BIM et coordination MEP a bien reçu vos paramètres et vous répondra sous 1 jour ouvrable avec une proposition détaillée.',
+          footerDesc: 'Firme spécialisée en modélisation BIM, soutien à la gestion BIM et coordination MEP multidisciplinaire pour les secteurs commercial, hospitalier, institutionnel et industriel au Québec et au Canada.',
+          footerServicesTitle: 'Services BIM et MEP',
+          footerNavTitle: 'Navigation',
+          footerContactTitle: 'Contact direct et territoire',
+          footerCoverage: 'Grand Montréal, Québec, Gatineau, Ottawa et partout au Canada',
+          footerCopy: '© 2026 BIMMEP. Tous droits réservés.',
+          inspectCaseStudy: 'Consulter l’étude de cas',
+          modalClose: 'Fermer',
+          modalSimilarScope: 'Configurer une portée similaire'
+        }
+      };
+
+      // ------------------------------------------------------------------
+      // 2. SERVICES DATA (6 CARDS WITH DISTINCT SHOP DRAWINGS vs SPOOLING)
+      // ------------------------------------------------------------------
+      const servicesCatalog = [
+        {
+          id: 'mep-modeling',
+          category: 'modeling',
+          code: '01 // LOD 100 – LOD 500',
+          badge: { en: 'HVAC • PLUMBING • ELEC • FIRE', fr: 'CVAC • PLOMBERIE • ÉLEC • INCENDIE' },
+          title: {
+            en: 'MEP & Architectural BIM Modeling',
+            fr: 'Modélisation BIM MEP et architecturale'
+          },
+          desc: {
+            en: 'High-precision 3D parametric modeling in Autodesk Revit across HVAC ductwork, hydronic & sanitary piping, electrical distribution, fire protection, architectural envelopes, and structural frames.',
+            fr: 'Modélisation paramétrique 3D de haute précision sous Autodesk Revit pour réseaux CVAC, tuyauterie hydronique et sanitaire, distribution électrique, protection incendie, architecture et structure.'
+          },
+          bullets: {
+            en: ['Constructible LOD 300 to LOD 400 trade models', 'Custom parametric Revit families with clearance zones', '2D CAD-to-BIM & Scan-to-BIM point cloud conversion'],
+            fr: ['Modèles métiers constructibles LOD 300 à LOD 400', 'Familles Revit paramétriques avec zones de dégagement', 'Conversion 2D CAO-vers-BIM et nuages de points Scan-to-BIM']
+          }
+        },
+        {
+          id: 'clash-coordination',
+          category: 'modeling',
+          code: '02 // ZERO-CONFLICT ROUTING',
+          badge: { en: 'NAVISWORKS • REVIZTO • ACC', fr: 'NAVISWORKS • REVIZTO • ACC' },
+          title: {
+            en: 'Multi-Disciplinary Clash Detection & Coordination',
+            fr: 'Détection de conflits et coordination multidisciplinaire'
+          },
+          desc: {
+            en: 'Federated model aggregation and systematic interference resolution across MEP, structural, and architectural systems—optimizing congested ceiling plenums, shafts, and mechanical rooms.',
+            fr: 'Fédération des maquettes et résolution systématique des interférences entre systèmes MEP, structure et architecture — optimisation des plénums de plafond, gaines techniques et salles mécaniques.'
+          },
+          bullets: {
+            en: ['Hard, soft & maintenance clearance clash matrices', 'Ceiling height & gravity slope routing optimization', 'BCF issue tracking & trade sign-off reports'],
+            fr: ['Matrices de conflits durs, souples et d’entretien', 'Optimisation des dégagements sous plafond et pentes gravitaires', 'Suivi des incidents BCF et rapports d’approbation par métier']
+          }
+        },
+        {
+          id: 'bim-management',
+          category: 'governance',
+          code: '03 // ISO 19650 GOVERNANCE',
+          badge: { en: 'BEP • CDE • COORDINATION LEAD', fr: 'PEB • CDE • GESTION BIM' },
+          title: {
+            en: 'BIM Management & Execution Support',
+            fr: 'Gestion BIM et soutien à l’exécution'
+          },
+          desc: {
+            en: 'Dedicated BIM Manager representation for general contractors, engineers, and owners—authoring BIM Execution Plans (BEP), structuring CDEs, and chairing weekly coordination meetings.',
+            fr: 'Représentation dédiée en gestion BIM pour entrepreneurs généraux, ingénieurs et donneurs d’ouvrage — rédaction des Plans d’Exécution BIM (PEB), gouvernance CDE et animation des réunions hebdomadaires.'
+          },
+          bullets: {
+            en: ['BIM Execution Plan (BEP) & TIDP authoring', 'Autodesk Construction Cloud (ACC) CDE setup', 'Subcontractor onboarding & weekly coordination leadership'],
+            fr: ['Rédaction du Plan d’Exécution BIM (PEB) et calendrier TIDP', 'Configuration de l’environnement CDE Autodesk Cloud (ACC)', 'Intégration des sous-traitants et animation hebdomadaire']
+          }
+        },
+        {
+          id: 'shop-drawings',
+          category: 'production',
+          code: '04 // INSTALLATION LAYOUTS',
+          badge: { en: 'DESSINS D’ATELIER • 2D/3D', fr: 'DESSINS D’ATELIER • 2D/3D' },
+          title: {
+            en: "Shop Drawings (Dessins d'atelier)",
+            fr: "Dessins d'atelier (Shop Drawings)"
+          },
+          desc: {
+            en: 'Fully annotated, field-ready installation layouts extracted directly from coordinated BIM models—including dimensioned plans, sections, riser diagrams, and slab/wall sleeve penetration drawings.',
+            fr: 'Plans d’installation entièrement cotés et annotés extraits directement des modèles BIM coordonnés — incluant vues en plan, coupes, schémas verticaux et plans de réservations/manchons.'
+          },
+          bullets: {
+            en: ['Annotated HVAC, piping & electrical installation plans', 'Concrete sleeve & structural penetration layouts', 'Hanger locations, invert elevations & field dimensions'],
+            fr: ['Plans d’installation annotés CVAC, tuyauterie et électricité', 'Plans de réservations, manchons et percements structuraux', 'Localisation des supports, élévations et cotes de chantier']
+          }
+        },
+        {
+          id: 'fabrication-spooling',
+          category: 'production',
+          code: '05 // OFFSITE PREFABRICATION',
+          badge: { en: 'FABRICATION / SPOOLING • LOD 400', fr: 'FABRICATION / SPOOLING • LOD 400' },
+          title: {
+            en: 'Fabrication & Spooling (Fabrication / Spooling)',
+            fr: 'Fabrication et spooling (Fabrication / Spooling)'
+          },
+          desc: {
+            en: 'Distinct from general shop drawings: granular LOD 400 pre-fabrication spool packages, weld/joint maps, automated Bills of Materials (BOM), and cut lists engineered for shop assembly.',
+            fr: 'Distinct des dessins d’atelier généraux : cahiers de préfabrication LOD 400 par tronçons (spools), cartes de soudures/joints, nomenclatures automatisées (BOM) et listes de coupe pour l’atelier.'
+          },
+          bullets: {
+            en: ['Isometric pipe & sheet-metal duct spool sheets', 'Automated Bills of Materials (BOM) & cut-length tables', 'Modular multi-trade rack & skid assembly packages'],
+            fr: ['Fiches isométriques de spooling tuyauterie et conduits', 'Nomenclatures automatisées (BOM) et listes de débitage', 'Cahiers d’assemblage de racks et modules préfabriqués']
+          }
+        },
+        {
+          id: 'auditing-handover',
+          category: 'governance',
+          code: '06 // QA/QC & DIGITAL TWIN',
+          badge: { en: 'SOLIBRI • COBIE • LOD 500', fr: 'SOLIBRI • COBIE • LOD 500' },
+          title: {
+            en: 'Model Auditing, Quality Control & As-Built Handover',
+            fr: 'Audit de maquettes, contrôle qualité et livraison tel que construit'
+          },
+          desc: {
+            en: 'Automated rule-based model validation and final LOD 500 record model delivery enriched with COBie asset metadata for seamless facility management (GMAO/CMMS) handover.',
+            fr: 'Validation automatisée des maquettes selon des règles strictes et livraison finale LOD 500 « tel que construit » enrichie de données COBie pour l’exploitation et la maintenance (GMAO).'
+          },
+          bullets: {
+            en: ['Solibri & IFC 4 geometry and parameter compliance audits', 'Field redline integration & laser-scan verification', 'Structured COBie spreadsheets & LOD 500 Digital Twins'],
+            fr: ['Audits de conformité géométrique et paramétrique Solibri / IFC 4', 'Intégration des annotations chantier et relevés laser', 'Tableaux COBie structurés et jumeaux numériques LOD 500']
+          }
+        }
+      ];
+
+      // ------------------------------------------------------------------
+      // 3. 4-STAGE WORKFLOW DATA
+      // ------------------------------------------------------------------
+      const workflowCatalog = [
+        {
+          step: '01',
+          title: { en: 'Audit & BEP Alignment', fr: 'Audit et alignement PEB' },
+          desc: {
+            en: 'Establish project BIM Execution Plan (BEP), shared survey coordinates, naming standards, and CDE workspace permissions.',
+            fr: 'Établissement du Plan d’Exécution BIM (PEB), des coordonnées partagées, des conventions de nommage et de l’espace CDE.'
+          },
+          output: { en: 'Deliverable: Approved BEP & CDE', fr: 'Livrable : PEB approuvé et CDE' }
+        },
+        {
+          step: '02',
+          title: { en: 'Multi-Trade LOD Modeling', fr: 'Modélisation LOD multi-métiers' },
+          desc: {
+            en: 'Authoring constructible HVAC, plumbing, electrical, fire protection, architectural, and structural models to target LOD 300–400.',
+            fr: 'Modélisation constructible CVAC, plomberie, électricité, protection incendie, architecture et structure selon le LOD 300–400.'
+          },
+          output: { en: 'Deliverable: Native RVT & IFC 4', fr: 'Livrable : Modèles RVT et IFC 4' }
+        },
+        {
+          step: '03',
+          title: { en: 'Federated Clash Resolution', fr: 'Résolution des conflits fédérés' },
+          desc: {
+            en: 'Weekly Navisworks & Revizto coordination workshops resolving hard clashes, ceiling clearances, and structural penetrations.',
+            fr: 'Ateliers hebdomadaires Navisworks et Revizto résolvant les conflits durs, dégagements sous plafond et percements.'
+          },
+          output: { en: 'Deliverable: Zero-Clash Sign-Off', fr: 'Livrable : Maquette sans conflits' }
+        },
+        {
+          step: '04',
+          title: { en: 'Shop Drawings, Spooling & Handover', fr: 'Dessins d’atelier, spooling et livraison' },
+          desc: {
+            en: 'Production of annotated shop drawings, LOD 400 fabrication spool sheets, and verified LOD 500 COBie as-built models.',
+            fr: 'Production des dessins d’atelier cotés, fiches de spooling LOD 400 et modèles tel que construit LOD 500 / COBie.'
+          },
+          output: { en: 'Deliverable: Field & FM Ready', fr: 'Livrable : Prêt chantier et GMAO' }
+        }
+      ];
+
+      // ------------------------------------------------------------------
+      // 4. REPRESENTATIVE CANADIAN / QUÉBEC PROJECT CASE STUDIES
+      // ------------------------------------------------------------------
+      const projectsCatalog = [
+        {
+          id: 'mtl-hospital-wing',
+          sector: 'healthcare',
+          sectorLabel: { en: 'Healthcare & Institutional', fr: 'Santé et institutionnel' },
+          location: 'Montréal, QC',
+          area: '385,000 sq.ft / pi²',
+          lod: 'LOD 400 / 500',
+          metric: { en: '5,420 Clashes Resolved', fr: '5 420 conflits résolus' },
+          title: {
+            en: 'Montréal Regional Hospital Critical Care & Surgical Pavilion',
+            fr: 'Pavillon de soins critiques et bloc opératoire — Région de Montréal'
+          },
+          software: ['Revit MEP', 'Navisworks', 'ACC', 'Solibri', 'COBie'],
+          challenge: {
+            en: 'High-density medical gas manifolds, laminar airflow cleanroom ductwork, negative-pressure isolation zones, and strict ceiling plenum constraints across 8 clinical levels.',
+            fr: 'Réseaux denses de gaz médicaux, conduits de salles blanches à flux laminaire, zones d’isolement à pression négative et plénums restreints sur 8 niveaux cliniques.'
+          },
+          solution: {
+            en: 'Led full MEP BIM modeling and weekly Revizto/Navisworks coordination across 9 trade partners, delivering annotated shop drawings, sleeve penetration layouts, and a COBie-compliant LOD 500 asset model.',
+            fr: 'Direction de la modélisation BIM MEP complète et des séances hebdomadaires Revizto/Navisworks avec 9 sous-traitants, livraison des dessins d’atelier, plans de manchons et modèle LOD 500 COBie.'
+          },
+          outcome: {
+            en: 'Zero medical-gas or ductwork clashes during installation and 100% automated COBie asset handover for hospital facility operations.',
+            fr: 'Zéro conflit de gaz médicaux ou de conduits lors de l’installation et livraison automatisée à 100 % des actifs COBie pour l’exploitation.'
+          }
+        },
+        {
+          id: 'downtown-commercial-tower',
+          sector: 'commercial',
+          sectorLabel: { en: 'Commercial High-Rise', fr: 'Tours commerciales' },
+          location: 'Québec / Montréal Corridor',
+          area: '620,000 sq.ft / pi²',
+          lod: 'LOD 400',
+          metric: { en: '38% Faster Prefab Install', fr: 'Installation 38 % plus rapide' },
+          title: {
+            en: '34-Story Downtown Commercial Office & Mixed-Use Tower',
+            fr: 'Tour commerciale et mixte de 34 étages au centre-ville'
+          },
+          software: ['Revit', 'Navisworks', 'Revizto', 'AutoCAD MEP'],
+          challenge: {
+            en: 'Complex central chilled-water plant, high-rise riser shafts, and tight floor-to-floor structural steel beams requiring offsite modular prefabrication to meet an aggressive occupancy schedule.',
+            fr: 'Centrale d’eau glacée complexe, gaines montantes de grande hauteur et poutres d’acier exigeant une préfabrication modulaire hors site pour respecter un échéancier serré.'
+          },
+          solution: {
+            en: 'Executed multi-disciplinary clash coordination and generated distinct Shop Drawings (Dessins d’atelier) alongside granular LOD 400 Fabrication / Spooling packages with BOMs for mechanical room skids.',
+            fr: 'Réalisation de la coordination multidisciplinaire et production distincte des dessins d’atelier ainsi que des cahiers de Fabrication / Spooling LOD 400 avec nomenclatures BOM pour les modules mécaniques.'
+          },
+          outcome: {
+            en: 'Reduced on-site mechanical room installation time by 38% and eliminated costly structural steel field modifications.',
+            fr: 'Réduction de 38 % du temps d’installation en salle mécanique au chantier et élimination des modifications d’acier de structure sur place.'
+          }
+        },
+        {
+          id: 'ottawa-institutional-complex',
+          sector: 'industrial',
+          sectorLabel: { en: 'Industrial & Infrastructure', fr: 'Industriel et infrastructures' },
+          location: 'Gatineau / Ottawa, NCR',
+          area: '490,000 sq.ft / pi²',
+          lod: 'LOD 350 / 400',
+          metric: { en: '99.6% Field Accuracy', fr: 'Précision chantier 99,6 %' },
+          title: {
+            en: 'Multi-Unit Institutional & Central Energy Plant Complex',
+            fr: 'Complexe institutionnel multi-pavillons et centrale thermique'
+          },
+          software: ['Revit', 'ACC / BIM 360', 'Navisworks', 'IFC 4'],
+          challenge: {
+            en: 'Integration of district energy hydronic tunnels, high-voltage electrical switchgear, and retrofit tie-ins to existing heritage institutional buildings.',
+            fr: 'Intégration de tunnels hydroniques d’énergie de quartier, appareillages électriques haute tension et raccordements à des bâtiments institutionnels existants.'
+          },
+          solution: {
+            en: 'Combined terrestrial laser scan-to-BIM point clouds with new MEPF design models under an ISO 19650 BEP, auditing all discipline submittals prior to construction release.',
+            fr: 'Combinaison de relevés laser Scan-to-BIM avec les nouveaux modèles MEPF sous un PEB ISO 19650, incluant l’audit qualité de tous les lots avant émission pour construction.'
+          },
+          outcome: {
+            en: 'Achieved 99.6% first-time fit accuracy for underground utility tie-ins and prevented an estimated $950K in schedule delay claims.',
+            fr: 'Précision d’assemblage de 99,6 % dès la première pose pour les raccordements souterrains et économie estimée à 950 k$ en retards évités.'
+          }
+        }
+      ];
+
+      // ------------------------------------------------------------------
+      // 5. RENDER SERVICES GRID
+      // ------------------------------------------------------------------
+      const servicesGrid = document.getElementById('services-grid');
+      const serviceFilterBtns = document.querySelectorAll('.service-filter-btn');
+
+      function renderServices() {
+        const filtered = currentServiceFilter === 'all'
+          ? servicesCatalog
+          : servicesCatalog.filter(s => s.category === currentServiceFilter);
+
+        servicesGrid.innerHTML = filtered.map(s => `
+          <article class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-sm hover:shadow-lg hover:border-blueprint-500/60 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="font-mono text-xs font-bold text-blueprint-600">${s.code}</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${s.badge[currentLang]}</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-slate-900 leading-snug">
+                ${s.title[currentLang]}
+              </h3>
+              <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                ${s.desc[currentLang]}
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <ul class="space-y-2">
+                ${s.bullets[currentLang].map(b => `
+                  <li class="flex items-start gap-2 text-xs text-slate-700">
+                    <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <span>${b}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      serviceFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          serviceFilterBtns.forEach(b => {
+            b.classList.remove('active', 'bg-slate-900', 'text-white', 'font-bold');
+            b.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
+          });
+          btn.classList.add('active', 'bg-slate-900', 'text-white', 'font-bold');
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+          currentServiceFilter = btn.dataset.serviceFilter;
+          renderServices();
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 6. RENDER 4-STAGE WORKFLOW
+      // ------------------------------------------------------------------
+      const workflowGrid = document.getElementById('workflow-grid');
+
+      function renderWorkflow() {
+        workflowGrid.innerHTML = workflowCatalog.map(item => `
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 rounded-lg bg-slate-900 text-blueprint-400 font-mono font-bold flex items-center justify-center text-sm">
+                  ${item.step}
+                </div>
+                <span class="font-mono text-[10px] text-slate-400">STEP // ${item.step}</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-slate-900">${item.title[currentLang]}</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">${item.desc[currentLang]}</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100 font-mono text-xs font-semibold text-blueprint-700">
+              ${item.output[currentLang]}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ------------------------------------------------------------------
+      // 7. RENDER CASE STUDIES & MODAL
+      // ------------------------------------------------------------------
+      const projectsGrid = document.getElementById('projects-grid');
+      const projectFilterBtns = document.querySelectorAll('.project-filter-btn');
+
+      function getSectorSVG(sector) {
+        if (sector === 'healthcare') {
+          return `<svg viewBox="0 0 360 150" class="w-full h-36 bg-slate-900" fill="none">
+            <g stroke="#1E293B" stroke-width="1"><line x1="0" y1="38" x2="360" y2="38"/><line x1="0" y1="76" x2="360" y2="76"/><line x1="0" y1="114" x2="360" y2="114"/></g>
+            <rect x="65" y="36" width="230" height="78" rx="4" fill="#0284C7" fill-opacity="0.14" stroke="#38BDF8" stroke-width="1.5"/>
+            <path d="M85 62 H275 M85 88 H245" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="180" cy="62" r="5" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+            <text x="18" y="138" fill="#64748B" font-family="monospace" font-size="9.5">MED-GAS &amp; CLEANROOM HVAC // COBie</text>
+          </svg>`;
+        } else if (sector === 'commercial') {
+          return `<svg viewBox="0 0 360 150" class="w-full h-36 bg-slate-900" fill="none">
+            <g stroke="#1E293B" stroke-width="1"><line x1="0" y1="38" x2="360" y2="38"/><line x1="0" y1="76" x2="360" y2="76"/><line x1="0" y1="114" x2="360" y2="114"/></g>
+            <rect x="115" y="18" width="65" height="116" fill="#0284C7" fill-opacity="0.15" stroke="#38BDF8" stroke-width="1.5"/>
+            <rect x="180" y="40" width="55" height="94" fill="#0F172A" stroke="#0EA5E9" stroke-width="1.5"/>
+            <line x1="115" y1="68" x2="235" y2="68" stroke="#10B981" stroke-width="1.8"/>
+            <line x1="115" y1="96" x2="235" y2="96" stroke="#38BDF8" stroke-dasharray="3 2"/>
+            <text x="18" y="138" fill="#64748B" font-family="monospace" font-size="9.5">34F RISERS &amp; SPOOLING // LOD 400</text>
+          </svg>`;
+        } else {
+          return `<svg viewBox="0 0 360 150" class="w-full h-36 bg-slate-900" fill="none">
+            <g stroke="#1E293B" stroke-width="1"><line x1="0" y1="38" x2="360" y2="38"/><line x1="0" y1="76" x2="360" y2="76"/><line x1="0" y1="114" x2="360" y2="114"/></g>
+            <polygon points="65,114 65,50 180,26 295,50 295,114" fill="#0284C7" fill-opacity="0.12" stroke="#38BDF8" stroke-width="1.5"/>
+            <rect x="100" y="68" width="42" height="46" stroke="#10B981" stroke-width="1.5"/>
+            <rect x="159" y="68" width="42" height="46" stroke="#10B981" stroke-width="1.5"/>
+            <rect x="218" y="68" width="42" height="46" stroke="#10B981" stroke-width="1.5"/>
+            <text x="18" y="138" fill="#64748B" font-family="monospace" font-size="9.5">CENTRAL ENERGY PLANT // SCAN-TO-BIM</text>
+          </svg>`;
+        }
+      }
+
+      function renderProjects() {
+        const filtered = currentProjectFilter === 'all'
+          ? projectsCatalog
+          : projectsCatalog.filter(p => p.sector === currentProjectFilter);
+
+        projectsGrid.innerHTML = filtered.map(p => `
+          <article class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-blueprint-500/60 transition-all flex flex-col justify-between">
+            <div>
+              <div class="relative border-b border-slate-200">
+                ${getSectorSVG(p.sector)}
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/90 border border-slate-700 font-mono text-[11px] text-blueprint-400 font-semibold">
+                  ${p.lod}
+                </span>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white font-mono text-[11px] font-bold">
+                  ${p.metric[currentLang]}
+                </span>
+              </div>
+
+              <div class="p-6">
+                <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+                  <span>${p.sectorLabel[currentLang]}</span>
+                  <span>${p.location}</span>
+                </div>
+                <h3 class="font-display font-bold text-xl text-slate-900 group-hover:text-blueprint-600 transition-colors">
+                  ${p.title[currentLang]}
+                </h3>
+                <p class="text-sm text-slate-600 mt-3 line-clamp-2 leading-relaxed">
+                  ${p.challenge[currentLang]}
+                </p>
+
+                <div class="flex flex-wrap gap-1.5 mt-4">
+                  ${p.software.map(sw => `
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px]">${sw}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-6 pb-6 pt-2">
+              <button type="button" data-project-id="${p.id}" class="open-project-modal w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blueprint-600 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                <span>${i18n[currentLang].inspectCaseStudy}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+          </article>
+        `).join('');
+
+        document.querySelectorAll('.open-project-modal').forEach(btn => {
+          btn.addEventListener('click', () => openProjectModal(btn.dataset.projectId));
+        });
+      }
+
+      projectFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          projectFilterBtns.forEach(b => {
+            b.classList.remove('active', 'bg-slate-900', 'text-white', 'font-bold');
+            b.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
+          });
+          btn.classList.add('active', 'bg-slate-900', 'text-white', 'font-bold');
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+          currentProjectFilter = btn.dataset.projectFilter;
+          renderProjects();
+        });
+      });
+
+      // Modal Handlers
+      const modal = document.getElementById('project-modal');
+      const modalCategory = document.getElementById('modal-category');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+
+      function openProjectModal(projectId) {
+        const p = projectsCatalog.find(item => item.id === projectId);
+        if (!p) return;
+
+        modalCategory.textContent = `${p.sectorLabel[currentLang]} • ${p.location}`;
+        modalTitle.textContent = p.title[currentLang];
+        modalBody.innerHTML = `
+          <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-xs">
+            <div>
+              <div class="text-slate-400">${currentLang === 'en' ? 'AREA' : 'SUPERFICIE'}</div>
+              <div class="font-bold text-slate-900 text-sm mt-0.5">${p.area}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">TARGET LOD</div>
+              <div class="font-bold text-blueprint-700 text-sm mt-0.5">${p.lod}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">${currentLang === 'en' ? 'VERIFIED RESULT' : 'RÉSULTAT'}</div>
+              <div class="font-bold text-emerald-600 text-sm mt-0.5">${p.metric[currentLang]}</div>
+            </div>
+          </div>
+
+          <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+            <div>
+              <h4 class="font-display font-bold text-slate-900 text-base mb-1">${currentLang === 'en' ? 'Technical Challenge' : 'Défi technique'}</h4>
+              <p>${p.challenge[currentLang]}</p>
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-slate-900 text-base mb-1">${currentLang === 'en' ? 'BIMMEP Execution' : 'Exécution BIMMEP'}</h4>
+              <p>${p.solution[currentLang]}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <h4 class="font-display font-bold text-emerald-900 text-base mb-1">${currentLang === 'en' ? 'Project Outcome' : 'Résultats mesurables'}</h4>
+              <p>${p.outcome[currentLang]}</p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-end border-t border-slate-100">
+            <button type="button" id="modal-close-secondary" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">${i18n[currentLang].modalClose}</button>
+            <a href="#estimator" id="modal-cta-link" class="px-5 py-2.5 rounded-xl bg-blueprint-600 hover:bg-blueprint-700 text-white text-sm font-semibold text-center">${i18n[currentLang].modalSimilarScope}</a>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        document.getElementById('modal-close-secondary').addEventListener('click', closeModal);
+        document.getElementById('modal-cta-link').addEventListener('click', closeModal);
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // ------------------------------------------------------------------
+      // 8. INTERACTIVE HERO FEDERATED MEP VIEWPORT LOGIC
+      // ------------------------------------------------------------------
+      document.querySelectorAll('.layer-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const layerId = `svg-layer-${btn.dataset.layer}`;
+          const svgGroup = document.getElementById(layerId);
+          const isActive = btn.classList.contains('active');
+
+          if (isActive) {
+            btn.classList.remove('active');
+            btn.classList.add('opacity-40');
+            if (svgGroup) svgGroup.classList.add('opacity-10');
+          } else {
+            btn.classList.add('active');
+            btn.classList.remove('opacity-40');
+            if (svgGroup) svgGroup.classList.remove('opacity-10');
+          }
+        });
+      });
+
+      const runClashBtn = document.getElementById('run-clash-btn');
+      const clashStatusBadge = document.getElementById('clash-status-badge');
+      const hvacClashPath = document.getElementById('hvac-clash-path');
+      const hvacResolvedPath = document.getElementById('hvac-resolved-path');
+      const clashMarkerUnresolved = document.getElementById('clash-marker-unresolved');
+      const clashMarkerResolved = document.getElementById('clash-marker-resolved');
+      const hudClearance = document.getElementById('hud-clearance');
+      const hudStatus = document.getElementById('hud-status');
+
+      runClashBtn.addEventListener('click', () => {
+        clashResolved = !clashResolved;
+
+        if (clashResolved) {
+          hvacClashPath.classList.add('hidden');
+          hvacResolvedPath.classList.remove('hidden');
+          clashMarkerUnresolved.classList.add('hidden');
+          clashMarkerResolved.classList.remove('hidden');
+
+          clashStatusBadge.textContent = '0 CLASHES // +3,450mm VERIFIED';
+          clashStatusBadge.className = 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+          hudClearance.textContent = '+3,450 mm CLEARED';
+          hudClearance.className = 'text-emerald-400 font-bold mt-0.5';
+          hudStatus.textContent = 'SHOP READY';
+          hudStatus.className = 'text-emerald-400 font-bold mt-0.5';
+
+          runClashBtn.textContent = currentLang === 'en' ? 'Reset Clash View' : 'Réinitialiser la vue';
+          runClashBtn.className = 'px-3 py-1 rounded-md font-mono text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-white transition-all';
+        } else {
+          hvacClashPath.classList.remove('hidden');
+          hvacResolvedPath.classList.add('hidden');
+          clashMarkerUnresolved.classList.remove('hidden');
+          clashMarkerResolved.classList.add('hidden');
+
+          clashStatusBadge.textContent = '1 CLASH DETECTED // PLENUM Z-03';
+          clashStatusBadge.className = 'font-mono text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+          hudClearance.textContent = 'CONFLICT @ +3,680mm';
+          hudClearance.className = 'text-amber-400 font-bold mt-0.5';
+          hudStatus.textContent = 'ACTION REQUIRED';
+          hudStatus.className = 'text-rose-400 font-bold mt-0.5';
+
+          runClashBtn.textContent = currentLang === 'en' ? 'Run Clash Resolution' : 'Résoudre le conflit';
+          runClashBtn.className = 'px-3 py-1 rounded-md font-mono text-[11px] font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition-all';
+        }
+      });
+
+      // ------------------------------------------------------------------
+      // 9. INTERACTIVE BIM SCOPE & ESTIMATE CONFIGURATOR
+      // ------------------------------------------------------------------
+      const configState = {
+        roleIndex: 0,
+        sectorIndex: 0,
+        areaIndex: 1,
+        lodIndex: 2, // Default LOD 400 (Shop & Spooling)
+        selectedDeliverables: ['mep_modeling', 'clash_coord', 'shop_drawings']
+      };
+
+      const configOptions = {
+        roles: [
+          { en: 'General Contractor', fr: 'Entrepreneur général' },
+          { en: 'MEP Subcontractor', fr: 'Sous-traitant MEP' },
+          { en: 'Engineering Firm', fr: 'Firme d’ingénierie' },
+          { en: 'Owner / Developer', fr: 'Propriétaire / Promoteur' }
+        ],
+        sectors: [
+          { en: 'Healthcare / Institutional', fr: 'Santé / Institutionnel' },
+          { en: 'Commercial / Mixed-Use', fr: 'Commercial / Usage mixte' },
+          { en: 'Industrial / Plant', fr: 'Industriel / Usine' },
+          { en: 'Multi-Residential', fr: 'Multirésidentiel' }
+        ],
+        areas: [
+          { label: { en: '< 25,000 sq.ft (< 2,300 m²)', fr: '< 25 000 pi² (< 2 300 m²)' }, cadence: { en: 'Bi-Weekly Coordination', fr: 'Coordination aux 2 semaines' }, pod: { en: '1 Senior BIM/MEP Coordinator', fr: '1 Coordonnateur BIM/MEP senior' } },
+          { label: { en: '25,000 – 100,000 sq.ft', fr: '25 000 – 100 000 pi²' }, cadence: { en: 'Weekly Clash Sprint', fr: 'Sprint hebdomadaire de conflits' }, pod: { en: '1 BIM Lead + 1 MEP Modeler', fr: '1 Chef BIM + 1 Modeleur MEP' } },
+          { label: { en: '100,000 – 300,000 sq.ft', fr: '100 000 – 300 000 pi²' }, cadence: { en: 'Weekly Multi-Trade Workshop', fr: 'Atelier hebdomadaire multi-métiers' }, pod: { en: '1 BIM Manager + 2 MEP Specialists', fr: '1 Gestionnaire BIM + 2 Spécialistes MEP' } },
+          { label: { en: '300,000+ sq.ft (Major Complex)', fr: '300 000+ pi² (Complexe majeur)' }, cadence: { en: 'Twice-Weekly Zone Coordination', fr: 'Coordination bihebdomadaire par zone' }, pod: { en: 'Dedicated BIM Manager + 4-Person Pod', fr: 'Gestionnaire BIM dédié + Équipe de 4' } }
+        ],
+        lods: [
+          { en: 'LOD 300', fr: 'LOD 300' },
+          { en: 'LOD 350', fr: 'LOD 350' },
+          { en: 'LOD 400 (Shop & Spooling)', fr: 'LOD 400 (Atelier & Spooling)' },
+          { en: 'LOD 500 (As-Built)', fr: 'LOD 500 (Tel que construit)' }
+        ],
+        deliverables: [
+          { id: 'mep_modeling', en: 'MEP 3D Modeling', fr: 'Modélisation 3D MEP', subEn: 'HVAC, Plumbing, Elec & Fire', subFr: 'CVAC, Plomberie, Élec & Incendie' },
+          { id: 'clash_coord', en: 'Clash Coordination', fr: 'Coordination et conflits', subEn: 'Navisworks / Revizto sprints', subFr: 'Sprints Navisworks / Revizto' },
+          { id: 'bim_mgmt', en: 'BIM Management / BEP', fr: 'Gestion BIM / PEB', subEn: 'ISO 19650 & CDE governance', subFr: 'Gouvernance ISO 19650 et CDE' },
+          { id: 'shop_drawings', en: "Shop Drawings (Dessins d'atelier)", fr: "Dessins d'atelier (Shop Drawings)", subEn: 'Annotated layout & sleeve plans', subFr: 'Plans d’installation et manchons' },
+          { id: 'fab_spooling', en: 'Fabrication / Spooling', fr: 'Fabrication / Spooling', subEn: 'LOD 400 spool sheets & BOMs', subFr: 'Fiches de spooling LOD 400 et BOM' },
+          { id: 'model_audit', en: 'Model Auditing & QC', fr: 'Audit et contrôle qualité', subEn: 'Solibri / IFC 4 & COBie check', subFr: 'Validation Solibri / IFC 4 et COBie' }
+        ]
+      };
+
+      const roleBtnGroup = document.getElementById('role-btn-group');
+      const estSectorSelect = document.getElementById('est-sector');
+      const estAreaSelect = document.getElementById('est-area');
+      const lodBtnGroup = document.getElementById('lod-btn-group');
+      const deliverablesGroup = document.getElementById('deliverables-checkbox-group');
+      const scopeSummaryBox = document.getElementById('scope-summary-box');
+
+      function renderConfiguratorControls() {
+        // 1. Roles
+        roleBtnGroup.innerHTML = configOptions.roles.map((r, idx) => {
+          const active = idx === configState.roleIndex;
+          return `<button type="button" data-role-idx="${idx}" class="role-opt-btn py-2.5 px-2.5 rounded-xl border text-xs font-semibold text-center transition-all ${
+            active ? 'border-blueprint-600 bg-blueprint-50 text-blueprint-700 ring-1 ring-blueprint-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'
+          }">${r[currentLang]}</button>`;
+        }).join('');
+
+        document.querySelectorAll('.role-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            configState.roleIndex = Number(btn.dataset.roleIdx);
+            renderConfiguratorControls();
+            renderScopeSummary();
+          });
+        });
+
+        // 2. Sectors
+        estSectorSelect.innerHTML = configOptions.sectors.map((s, idx) =>
+          `<option value="${idx}" ${idx === configState.sectorIndex ? 'selected' : ''}>${s[currentLang]}</option>`
+        ).join('');
+
+        // 3. Areas
+        estAreaSelect.innerHTML = configOptions.areas.map((a, idx) =>
+          `<option value="${idx}" ${idx === configState.areaIndex ? 'selected' : ''}>${a.label[currentLang]}</option>`
+        ).join('');
+
+        // 4. LODs
+        lodBtnGroup.innerHTML = configOptions.lods.map((l, idx) => {
+          const active = idx === configState.lodIndex;
+          return `<button type="button" data-lod-idx="${idx}" class="lod-opt-btn py-2.5 px-2 rounded-xl border font-mono text-[11px] font-bold text-center transition-all ${
+            active ? 'border-blueprint-600 bg-slate-900 text-blueprint-400 shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
+          }">${l[currentLang]}</button>`;
+        }).join('');
+
+        document.querySelectorAll('.lod-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            configState.lodIndex = Number(btn.dataset.lodIdx);
+            renderConfiguratorControls();
+            renderScopeSummary();
+          });
+        });
+
+        // 5. Deliverables Checkboxes
+        deliverablesGroup.innerHTML = configOptions.deliverables.map(d => {
+          const checked = configState.selectedDeliverables.includes(d.id);
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'border-blueprint-500 bg-blueprint-50/40' : 'border-slate-200 bg-slate-50/40'} hover:border-blueprint-500 cursor-pointer transition-all">
+              <input type="checkbox" value="${d.id}" ${checked ? 'checked' : ''} class="deliv-chk mt-1 w-4 h-4 text-blueprint-600 rounded border-slate-300 focus:ring-blueprint-500" />
+              <div>
+                <div class="font-semibold text-xs sm:text-sm text-slate-900">${d[currentLang]}</div>
+                <div class="text-[11px] text-slate-500">${currentLang === 'en' ? d.subEn : d.subFr}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.deliv-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            configState.selectedDeliverables = Array.from(document.querySelectorAll('.deliv-chk'))
+              .filter(c => c.checked)
+              .map(c => c.value);
+            renderConfiguratorControls();
+            renderScopeSummary();
+          });
+        });
+      }
+
+      estSectorSelect.addEventListener('change', (e) => {
+        configState.sectorIndex = Number(e.target.value);
+        renderScopeSummary();
+      });
+
+      estAreaSelect.addEventListener('change', (e) => {
+        configState.areaIndex = Number(e.target.value);
+        renderScopeSummary();
+      });
+
+      function renderScopeSummary() {
+        const role = configOptions.roles[configState.roleIndex][currentLang];
+        const sector = configOptions.sectors[configState.sectorIndex][currentLang];
+        const areaObj = configOptions.areas[configState.areaIndex];
+        const lod = configOptions.lods[configState.lodIndex][currentLang];
+
+        const activeDelivObjs = configOptions.deliverables.filter(d => configState.selectedDeliverables.includes(d.id));
+        const delivHTML = activeDelivObjs.length > 0
+          ? activeDelivObjs.map(d => `<div class="text-emerald-400">+ ${d[currentLang]}</div>`).join('')
+          : `<div class="text-amber-400">${currentLang === 'en' ? '! Select at least one deliverable' : '! Sélectionnez au moins un livrable'}</div>`;
+
+        scopeSummaryBox.innerHTML = `
+          <div class="flex justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="text-slate-500">${currentLang === 'en' ? 'CLIENT ROLE:' : 'RÔLE CLIENT :'}</span>
+            <span class="text-white font-semibold text-right">${role}</span>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="text-slate-500">${currentLang === 'en' ? 'SECTOR / AREA:' : 'SECTEUR / SURFACE :'}</span>
+            <span class="text-blueprint-400 font-semibold text-right">${sector} &bull; ${areaObj.label[currentLang]}</span>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="text-slate-500">${currentLang === 'en' ? 'TARGET LOD:' : 'NIVEAU LOD :'}</span>
+            <span class="text-emerald-400 font-semibold text-right">${lod}</span>
+          </div>
+          <div class="py-1 border-b border-slate-800">
+            <div class="text-slate-500 mb-1">${currentLang === 'en' ? 'DELIVERABLE CHECKLIST:' : 'LISTE DES LIVRABLES :'}</div>
+            ${delivHTML}
+          </div>
+          <div class="pt-1 space-y-1">
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">${currentLang === 'en' ? 'CADENCE:' : 'CADENCE :'}</span>
+              <span class="text-slate-200 text-right">${areaObj.cadence[currentLang]}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">${currentLang === 'en' ? 'TEAM ALLOCATION:' : 'ÉQUIPE DÉDIÉE :'}</span>
+              <span class="text-white font-semibold text-right">${areaObj.pod[currentLang]}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Copy Technical Scope Button
+      const copyScopeBtn = document.getElementById('copy-scope-btn');
+      const copyScopeLabel = document.getElementById('copy-scope-label');
+
+      copyScopeBtn.addEventListener('click', () => {
+        const role = configOptions.roles[configState.roleIndex][currentLang];
+        const sector = configOptions.sectors[configState.sectorIndex][currentLang];
+        const area = configOptions.areas[configState.areaIndex].label[currentLang];
+        const lod = configOptions.lods[configState.lodIndex][currentLang];
+        const delivs = configOptions.deliverables
+          .filter(d => configState.selectedDeliverables.includes(d.id))
+          .map(d => ` - ${d[currentLang]}`)
+          .join('\n');
+
+        const specText = [
+          `BIMMEP (www.bimmep.ca) — TECHNICAL BIM SCOPE`,
+          `Role: ${role}`,
+          `Sector: ${sector}`,
+          `Floor Area: ${area}`,
+          `Target LOD: ${lod}`,
+          `Deliverables:\n${delivs}`
+        ].join('\n');
+
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = specText;
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        try {
+          document.execCommand('copy');
+          copyScopeLabel.textContent = i18n[currentLang].copiedBtn;
+          setTimeout(() => { copyScopeLabel.textContent = i18n[currentLang].copyBtn; }, 2000);
+        } catch (err) {
+          copyScopeLabel.textContent = i18n[currentLang].copiedBtn;
+        }
+        document.body.removeChild(tempTextarea);
+      });
+
+      // RFP Form Submission
+      const rfpForm = document.getElementById('rfp-form');
+      const rfpSuccessBanner = document.getElementById('rfp-success-banner');
+
+      rfpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        rfpSuccessBanner.classList.remove('hidden');
+        rfpForm.reset();
+        rfpSuccessBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // ------------------------------------------------------------------
+      // 10. BILINGUAL SWITCHER (EN | FR) & MOBILE MENU
+      // ------------------------------------------------------------------
+      const langEnBtn = document.getElementById('lang-en-btn');
+      const langFrBtn = document.getElementById('lang-fr-btn');
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+
+        // Update Toggle Styling
+        if (lang === 'en') {
+          langEnBtn.className = 'px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-blueprint-600 text-white transition-all';
+          langFrBtn.className = 'px-2.5 py-1 rounded-md font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+        } else {
+          langFrBtn.className = 'px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-blueprint-600 text-white transition-all';
+          langEnBtn.className = 'px-2.5 py-1 rounded-md font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+        }
+
+        // Update all static elements with data-i18n attributes
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (i18n[lang][key]) {
+            el.textContent = i18n[lang][key];
+          }
+        });
+
+        // Update Hero Clash Button text
+        runClashBtn.textContent = clashResolved
+          ? (lang === 'en' ? 'Reset Clash View' : 'Réinitialiser la vue')
+          : (lang === 'en' ? 'Run Clash Resolution' : 'Résoudre le conflit');
+
+        // Re-render dynamic sections
+        renderServices();
+        renderWorkflow();
+        renderProjects();
+        renderConfiguratorControls();
+        renderScopeSummary();
+      }
+
+      langEnBtn.addEventListener('click', () => applyLanguage('en'));
+      langFrBtn.addEventListener('click', () => applyLanguage('fr'));
+
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuIconOpen = document.getElementById('menu-icon-open');
+      const menuIconClose = document.getElementById('menu-icon-close');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !isHidden);
+        menuIconOpen.classList.toggle('hidden', isHidden);
+        menuIconClose.classList.toggle('hidden', !isHidden);
+      });
+
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          menuIconOpen.classList.remove('hidden');
+          menuIconClose.classList.add('hidden');
+        });
+      });
+
+      // Initialize Default Language (EN)
+      applyLanguage('en');
+    });
+  </script>
+</body>
+</html>
